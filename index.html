@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REPO Mod 商店</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #0a0a0f; color: #e0e0e0; line-height:1.6; }
+  .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+  header { text-align: center; padding: 60px 20px 40px; }
+  header h1 { font-size: 2.2em; background: linear-gradient(135deg, #ff6b35, #f7c948); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+  header p { color: #888; font-size: 1.1em; }
+
+  .product { background: #14141f; border: 1px solid #252535; border-radius: 16px; padding: 32px; margin-bottom: 24px; transition: transform .2s, box-shadow .2s; }
+  .product:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,107,53,.08); }
+  .product-title { font-size: 1.5em; color: #fff; margin-bottom: 4px; }
+  .product-subtitle { color: #ff6b35; font-size: .9em; margin-bottom: 16px; }
+  .product-desc { color: #aaa; margin-bottom: 12px; }
+  .product-features { list-style: none; margin-bottom: 20px; }
+  .product-features li { padding: 4px 0 4px 24px; position: relative; color: #999; font-size: .95em; }
+  .product-features li::before { content: "✓"; position: absolute; left: 0; color: #4ade80; }
+
+  .price-row { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #252535; padding-top: 20px; flex-wrap: wrap; gap: 16px; }
+  .price { font-size: 2em; font-weight: 700; color: #ff6b35; }
+  .price small { font-size: .4em; color: #888; font-weight: 400; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; border-radius: 8px; font-size: 1em; font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: all .2s; }
+  .btn-buy { background: linear-gradient(135deg, #ff6b35, #f7c948); color: #000; }
+  .btn-buy:hover { opacity: .9; transform: scale(1.02); }
+  .btn-outline { background: transparent; border: 1px solid #444; color: #ccc; }
+  .btn-outline:hover { border-color: #ff6b35; color: #ff6b35; }
+  .btn-dl { background: #4ade80; color: #000; font-size: 1.05em; padding: 14px 36px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.75} }
+
+  .tutorial { background: #14141f; border: 1px solid #252535; border-radius: 16px; padding: 32px; margin-top: 32px; margin-bottom: 24px; }
+  .tutorial h2 { color: #fff; margin-bottom: 20px; font-size: 1.3em; border-bottom: 1px solid #252535; padding-bottom: 12px; }
+  .tutorial h3 { color: #f7c948; margin: 20px 0 10px; font-size: 1.05em; }
+  .tutorial ol, .tutorial ul { margin-left: 20px; color: #bbb; }
+  .tutorial li { margin-bottom: 8px; }
+  .tutorial code { background: #1e1e2e; padding: 2px 8px; border-radius: 4px; font-size: .9em; color: #4ade80; }
+  .tutorial pre { background: #1e1e2e; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 8px 0 16px; color: #ccc; font-size: .85em; }
+
+  .faq { background: #14141f; border: 1px solid #252535; border-radius: 16px; padding: 32px; margin-bottom: 24px; }
+  .faq h2 { color: #fff; margin-bottom: 16px; font-size: 1.3em; }
+  .faq-item { margin-bottom: 16px; }
+  .faq-q { color: #f7c948; font-weight: 600; margin-bottom: 4px; }
+  .faq-a { color: #999; }
+
+  footer { text-align: center; padding: 40px 20px; color: #555; font-size: .85em; }
+
+  /* Modal */
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.75); z-index: 100; align-items: center; justify-content: center; }
+  .modal.active { display: flex; }
+  .modal-content { background: #14141f; border: 1px solid #252535; border-radius: 16px; padding: 32px; max-width: 380px; width: 90%; text-align: center; }
+  .modal-content h3 { color: #fff; margin-bottom: 6px; }
+  .modal-mod-name { color: #ff6b35; font-size: .9em; margin-bottom: 16px; }
+  .qr-code { width: 220px; height: 220px; margin: 0 auto 12px; border-radius: 8px; overflow: hidden; }
+  .qr-code img { width: 100%; height: 100%; object-fit: contain; }
+  .qr-placeholder { width: 220px; height: 220px; background: #1e1e2e; border: 1px dashed #444; border-radius: 8px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; color: #555; font-size: .85em; text-align: center; line-height: 1.8; }
+  .modal-price { font-size: 2em; color: #ff6b35; font-weight: 700; }
+  .modal-steps { color: #999; font-size: .85em; margin: 12px 0; text-align: left; padding: 0 20px; }
+  .modal-steps li { margin-bottom: 6px; }
+  .modal-divider { border: none; border-top: 1px solid #252535; margin: 16px 0; }
+  .download-section { display: none; }
+  .download-section.show { display: block; }
+  .download-link { display: inline-block; color: #4ade80; word-break: break-all; margin: 8px 0; }
+  .warning { color: #f7c948; font-size: .8em; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>REPO 游戏 Mod 商店</h1>
+    <p>优质模组 | 即买即用 | 安装简单</p>
+  </header>
+
+  <!-- 产品 1 -->
+  <div class="product">
+    <div class="product-title">ExtractionRevive 提取复活</div>
+    <div class="product-subtitle">把队友的头拖到提取点，立即复活！</div>
+    <p class="product-desc">队友死亡后留下 PlayerDeathHead，将头带到提取点附近 4 米范围内自动复活。支持单人和多人模式，仅主机需安装。</p>
+    <ul class="product-features">
+      <li>自动检测提取点位置，4 米范围内自动触发复活</li>
+      <li>支持单人和多人在线模式</li>
+      <li>仅主机需安装，客户端无需 mod</li>
+      <li>轻量级，每 0.5 秒检测一次，不影响性能</li>
+    </ul>
+    <div class="price-row">
+      <div class="price">&yen;0.20 <small>RMB</small></div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-buy" onclick="buy('ExtractionRevive', 'extraction-revive')">立即购买</button>
+        <a href="#tutorial" class="btn btn-outline">安装教程</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 产品 2 -->
+  <div class="product">
+    <div class="product-title">NoItemBatteryDrain 无限电量</div>
+    <div class="product-subtitle">道具不再消耗电力，尽情使用！</div>
+    <p class="product-desc">所有需要电池/电力的道具不再消耗能量。三层防护机制：拦截耗电速率 → 每帧重置电量 → 定时扫描补满，确保稳定生效。</p>
+    <ul class="product-features">
+      <li>道具电池不消耗，玩家能量不消耗</li>
+      <li>三层补丁保护，任意一层生效即可</li>
+      <li>支持单人和多人在线模式</li>
+      <li>兼容其他 mod，不冲突</li>
+    </ul>
+    <div class="price-row">
+      <div class="price">&yen;0.20 <small>RMB</small></div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-buy" onclick="buy('NoItemBatteryDrain', 'no-item-battery-drain')">立即购买</button>
+        <a href="#tutorial" class="btn btn-outline">安装教程</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 教程 -->
+  <div class="tutorial" id="tutorial">
+    <h2>安装教程</h2>
+    <h3>第一步：安装 BepInEx</h3>
+    <ol>
+      <li>下载 BepInEx 5.x：
+        <br><a href="https://github.com/BepInEx/BepInEx/releases" target="_blank" style="color:#4ade80;">https://github.com/BepInEx/BepInEx/releases</a>
+      </li>
+      <li>解压到 REPO 游戏根目录：
+        <br><code>D:\SteamLibrary\steamapps\common\REPO\</code>
+      </li>
+      <li>运行一次游戏，BepInEx 自动生成文件夹</li>
+    </ol>
+    <h3>第二步：安装 Mod</h3>
+    <ol>
+      <li>将下载的 <code>.dll</code> 放入：
+        <br><code>REPO\BepInEx\plugins\</code>
+      </li>
+      <li>目录结构：
+        <pre>BepInEx/
+  └── plugins/
+        ├── ExtractionRevive.dll
+        └── NoItemBatteryDrain.dll</pre>
+      </li>
+    </ol>
+    <h3>第三步：启动游戏</h3>
+    <ol>
+      <li>启动 REPO</li>
+      <li>BepInEx 控制台显示 mod 加载信息即为安装成功</li>
+    </ol>
+    <h3>使用说明</h3>
+    <ul>
+      <li><strong>ExtractionRevive：</strong>队友死后拿起头 → 走到提取点 → 自动复活</li>
+      <li><strong>NoItemBatteryDrain：</strong>所有道具电池和体力不再消耗</li>
+      <li>卸载：删除 plugins 目录中对应的 .dll 即可</li>
+    </ul>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq">
+    <h2>常见问题 FAQ</h2>
+    <div class="faq-item">
+      <p class="faq-q">Q: 付款后多久能下载？</p>
+      <p class="faq-a">A: 付款完成后，点击弹窗中的"我已完成支付"按钮，即刻显示下载链接。</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">Q: Mod 支持联机吗？</p>
+      <p class="faq-a">A: 支持。两个 mod 均仅主机需安装，队友无需安装。</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">Q: 更新后需要重新购买吗？</p>
+      <p class="faq-a">A: 不需要，小版本更新免费。</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">Q: 安装后游戏崩溃怎么办？</p>
+      <p class="faq-a">A: 删除 BepInEx/plugins 中对应的 .dll 文件即可恢复。</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 REPO Mod Shop</p>
+  </footer>
+</div>
+
+<!-- 购买弹窗 -->
+<div class="modal" id="buyModal">
+  <div class="modal-content">
+    <h3>扫码支付</h3>
+    <p class="modal-mod-name" id="buyModName"></p>
+
+    <!-- 收款码图片 -->
+    <div class="qr-code" id="qrImageBox" style="display:none;">
+      <img id="qrImage" src="" alt="收款码">
+    </div>
+    <div class="qr-placeholder" id="qrPlaceholder">
+      微信扫码支付<br>&yen;0.20<br><br>
+      <span style="font-size:.7em;">（请替换为你的<br>固定金额收款码）</span>
+    </div>
+
+    <div class="modal-price">&yen;0.20</div>
+
+    <ol class="modal-steps">
+      <li>使用微信或支付宝扫描上方二维码</li>
+      <li>确认金额为 <strong>&yen;0.20</strong>，完成支付</li>
+      <li>点击下方按钮获取下载链接</li>
+    </ol>
+
+    <hr class="modal-divider">
+
+    <div class="download-section" id="downloadSection">
+      <a class="btn btn-dl" id="downloadBtn" href="#" download>下载 Mod 文件</a>
+      <p class="warning">请勿将下载链接分享给他人，感谢支持！</p>
+    </div>
+    <button class="btn btn-buy" id="revealBtn" onclick="revealDownload()" style="width:100%;">我已完成支付，获取下载链接</button>
+
+    <button class="btn btn-outline" onclick="closeBuy()" style="margin-top:12px;">关闭</button>
+  </div>
+</div>
+
+<script>
+// ========== 配置区：修改这里的下载链接 ==========
+var downloadUrls = {
+  "extraction-revive":      "ExtractionRevive.dll",
+  "no-item-battery-drain":  "NoItemBatteryDrain.dll"
+};
+
+// ========== 配置区：收款码图片路径 ==========
+// 把收款码图片放在和 index.html 同一个文件夹，改这里的文件名即可
+var qrCodeImage = "qrcode.jpg";
+
+// ========== 逻辑 ==========
+var currentMod = "";
+
+function buy(name, key) {
+  currentMod = key;
+  document.getElementById('buyModName').textContent = name;
+  document.getElementById('downloadSection').classList.remove('show');
+  document.getElementById('revealBtn').style.display = '';
+
+  // 尝试加载收款码图片
+  var qrImg = document.getElementById('qrImage');
+  var qrBox = document.getElementById('qrImageBox');
+  var qrPlaceholder = document.getElementById('qrPlaceholder');
+
+  qrImg.onload = function() {
+    qrBox.style.display = '';
+    qrPlaceholder.style.display = 'none';
+  };
+  qrImg.onerror = function() {
+    qrBox.style.display = 'none';
+    qrPlaceholder.style.display = '';
+  };
+  qrImg.src = qrCodeImage + '?t=' + Date.now();
+
+  document.getElementById('buyModal').classList.add('active');
+}
+
+function revealDownload() {
+  document.getElementById('revealBtn').style.display = 'none';
+  var dl = document.getElementById('downloadSection');
+  dl.classList.add('show');
+  var btn = document.getElementById('downloadBtn');
+  btn.href = downloadUrls[currentMod] || '#';
+}
+
+function closeBuy() {
+  document.getElementById('buyModal').classList.remove('active');
+}
+document.getElementById('buyModal').addEventListener('click', function(e) {
+  if (e.target === this) closeBuy();
+});
+</script>
+
+</body>
+</html>
